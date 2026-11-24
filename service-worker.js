@@ -1,6 +1,6 @@
 const appRoot = new URL(self.registration.scope);
 const cachePrefix = `hr-diagram:${appRoot.href}:`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v2`;
 const appShell = new URL("index.html", appRoot);
 const assets = ["manifest.json", "icons/icon_32.png", "icons/icon_192.png", "icons/icon_512.png"]
   .map((path) => new URL(path, appRoot));
@@ -11,7 +11,7 @@ cacheKeys.set(appShell.pathname, appShell.href);
 self.addEventListener("install", (event) => {
   // The single HTML file already contains the catalogs, fonts, and renderer.
   // Store one copy for both the launch URL and direct index.html visits.
-  const requests = [appShell, ...assets].map((url) => new Request(url, { cache: "no-cache" }));
+  const requests = [appShell, ...assets].map((url) => new Request(url, { cache: "reload" }));
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     await cache.addAll(requests);

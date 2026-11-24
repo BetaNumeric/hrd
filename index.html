@@ -36,6 +36,15 @@
       --info-title: #ff9999;
       --sans: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       --mono: monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --gutter: 20px;
+      --control-size: 40px;
+      --left: max(var(--gutter), var(--safe-left));
+      --right: max(var(--gutter), var(--safe-right));
+      --bottom: calc(var(--gutter) + var(--safe-bottom));
     }
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
@@ -56,16 +65,17 @@
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-    .viewport { position: fixed; inset: 0; background: var(--background); }
+    .viewport { position: fixed; inset: 0; padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); background: var(--background); }
     #sky { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
     #sky:focus-visible { outline-offset: -3px; }
+    #sky[data-pointer-focus] { outline: none; }
     #sky.pointing { cursor: pointer; }
     #sky.dragging { cursor: grabbing; }
     .canvas-fallback { position: absolute; inset: 0; display: grid; padding: 24px; place-items: center; text-align: center; color: var(--muted); }
     .toolbar {
       position: fixed;
-      right: max(20px, env(safe-area-inset-right, 0px));
-      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      right: var(--right);
+      bottom: var(--bottom);
       z-index: 3;
       display: flex;
       gap: 10px;
@@ -74,7 +84,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 40px;
+      height: var(--control-size);
       flex: none;
       border: 1px solid var(--button-border);
       border-radius: 30px;
@@ -82,7 +92,7 @@
       color: var(--text);
       transition: background .2s;
     }
-    .icon-button { width: 40px; padding: 0; border-radius: 50%; }
+    .icon-button { width: var(--control-size); padding: 0; border-radius: 50%; }
     .icon-button img { display: block; width: 14px; height: 14px; object-fit: contain; }
     .icon-button:focus-visible, .mode-button:focus-visible { outline-color: #fff; }
     .mode-button { padding: 0 15px; font-size: .8rem; }
@@ -90,13 +100,14 @@
     .icon-button[aria-expanded="true"], .mode-button[aria-pressed="true"] { background: var(--button-hover); border-color: var(--accent); }
     .drawer {
       position: fixed;
-      right: max(20px, env(safe-area-inset-right, 0px));
-      bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      right: var(--right);
+      bottom: calc(var(--bottom) + var(--control-size) + 20px);
       z-index: 4;
-      width: min(320px, calc(100vw - 40px));
-      max-height: min(70vh, calc(100dvh - 96px - env(safe-area-inset-bottom, 0px)));
+      width: min(320px, calc(100% - var(--left) - var(--right)));
+      max-height: min(70dvh, calc(100dvh - var(--bottom) - var(--control-size) - 32px - var(--safe-top)));
       padding: 20px;
       overflow-y: auto;
+      overflow-x: hidden;
       overscroll-behavior: contain;
       border: 1px solid var(--line);
       border-radius: 8px;
@@ -108,12 +119,15 @@
     .drawer-header { display: flex; align-items: start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .drawer-header h1 { font-size: 1.2rem; font-weight: 600; line-height: 1.2; color: var(--info-title); }
     .drawer-header h2 { font-size: 1rem; font-weight: 600; color: var(--accent); }
-    .close-button { flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: #666; font-size: 1.2rem; line-height: 1; }
-    .close-button:hover { color: var(--text); }
-    #info-panel .close-button { margin: -10px -10px 0 0; }
-    #settings-panel { display: flex; flex-direction: column; width: min(340px, calc(100vw - 24px)); padding: 0; overflow: hidden; }
+    .close-button, .details-button { flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: #999; font-size: 1.2rem; line-height: 1; }
+    :is(.close-button, .details-button):hover { color: var(--text); }
+    .drawer-actions { display: flex; flex: none; margin: -8px -8px 0 0; }
+    .details-button { display: none; place-items: center; }
+    .details-button::before { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+    .details-button[aria-expanded="true"]::before { transform: translateY(2px) rotate(225deg); }
+    #settings-panel { display: flex; flex-direction: column; width: min(340px, calc(100% - var(--left) - var(--right))); padding: 0; overflow: hidden; }
     #settings-panel .drawer-header { flex: none; align-items: center; margin: 0; padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--line); }
-    .settings-body { min-height: 0; padding: 0 16px 8px; overflow: auto; scrollbar-width: thin; scrollbar-color: #555 transparent; }
+    .settings-body { min-height: 0; padding: 0 16px 8px; overflow: auto; overflow-x: hidden; overscroll-behavior: contain; scroll-padding-block: 12px; scrollbar-width: thin; scrollbar-color: #555 transparent; }
     .dataset-field { display: grid; gap: 8px; padding: 16px 0; font-size: .8rem; color: var(--muted); }
     .select-row, .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .9rem; color: #ddd; }
     .select-row { margin-bottom: 12px; }
@@ -136,6 +150,7 @@
     .panel-section { border-top: 1px solid var(--line); }
     .panel-section summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; color: #eee; font-size: .9rem; font-weight: 600; cursor: pointer; list-style: none; }
     .panel-section summary::-webkit-details-marker { display: none; }
+    .panel-section summary:focus-visible { outline-offset: -2px; }
     .panel-section summary::after { content: ''; flex: 0 0 6px; width: 6px; height: 6px; margin-right: 3px; border-right: 2px solid #999; border-bottom: 2px solid #999; transform: rotate(-45deg); }
     .panel-section[open] summary::after { transform: translateY(-2px) rotate(45deg); }
     .section-body { display: grid; gap: 8px; padding: 4px 0 12px; }
@@ -167,7 +182,7 @@
     .source { font-size: .8rem; }
     .touch-help { display: none; }
     .view-help p + p { margin-top: 6px; }
-    .star-section { border-top: 1px solid var(--line); padding-top: 10px; }
+    .star-section { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px; }
     .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .section-heading h3 { color: #ddd; font-size: .9rem; font-weight: 600; }
     .star-id { color: var(--accent); font: .8rem var(--mono); overflow-wrap: anywhere; }
@@ -176,132 +191,33 @@
     .star-data dt { color: var(--muted); }
     .star-data dd { margin-top: 3px; font: .8rem/1.4 var(--mono); overflow-wrap: anywhere; }
     #star-reference-row, #star-distance-row { grid-column: 1 / -1; }
-    @media (max-width: 700px) {
-      .toolbar { right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
-      .drawer { left: 50%; right: auto; width: min(320px, calc(100vw - 24px)); padding: 16px; }
-      #settings-panel { top: 50%; bottom: auto; transform: translate(-50%, -50%); max-height: min(70vh, calc(100dvh - 32px)); }
-      #info-panel { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-height: calc(100dvh - 90px - env(safe-area-inset-bottom, 0px)); }
-      #info-panel .close-button { margin: -6px -6px 0 0; }
+    @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+      :root { --gutter: 12px; --bottom: max(8px, var(--safe-bottom)); }
+      .drawer { left: calc((100% + var(--left) - var(--right)) / 2); right: auto; transform: translateX(-50%); padding: 16px; }
+      #settings-panel {
+        top: calc((100% + var(--safe-top) - var(--safe-bottom)) / 2);
+        bottom: auto;
+        transform: translate(-50%, -50%);
+        max-height: min(70dvh, calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom)));
+      }
+      #info-panel { bottom: calc(var(--bottom) + var(--control-size) + 14px); }
+      #info-panel:not(.details-expanded) #info-details { display: none; }
+      #info-panel:not(.details-expanded) .star-section { margin-top: 8px; }
+      .details-button { display: grid; }
+    }
+    @media (min-width: 701px) and (max-height: 480px) and (pointer: coarse) {
+      #info-panel { left: auto; right: var(--right); transform: none; }
     }
     @media (max-width: 380px) { .toolbar { gap: 7px; } }
-    @media (pointer: coarse) { .mouse-help { display: none; } .touch-help { display: block; } }
+    @media (pointer: coarse) {
+      :root { --control-size: 44px; }
+      .close-button, .details-button { flex-basis: 40px; width: 40px; height: 40px; }
+      .small-button, .camera-button { min-height: 40px; }
+      .mouse-help { display: none; }
+      .touch-help { display: block; }
+    }
     @media (prefers-reduced-motion: reduce) { button, .toggle-row input, .toggle-row input::before { transition: none; } }
   </style>
-<!-- Embedded Inter font, distributed under the SIL Open Font License.
-Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-https://scripts.sil.org/OFL
-
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION & CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
-
-Copyright (c) 2026 Tim
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
--->
 </head>
 <body>
   <main aria-label="Hertzsprung–Russell diagram">
@@ -314,10 +230,10 @@ SOFTWARE.
     </div>
     <div class="toolbar" role="group" aria-label="Diagram controls">
       <button class="mode-button" id="toggle-layout" type="button" aria-pressed="false" aria-keyshortcuts="Enter" title="Toggle sorted diagram / spatial view (Enter)">Sort stars</button>
-      <button class="icon-button" id="settings-button" type="button" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings-panel">
+      <button class="icon-button" id="settings-button" type="button" aria-label="Settings" title="Settings (S)" aria-expanded="false" aria-controls="settings-panel" aria-keyshortcuts="S">
         <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAGiWlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgOS4xLWMwMDMgNzkuOTY5MGE4NywgMjAyNS8wMy8wNi0xOToxMjowMyAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iIHhtbG5zOnN0RXZ0PSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VFdmVudCMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIDI2LjkgKFdpbmRvd3MpIiB4bXA6Q3JlYXRlRGF0ZT0iMjAyNS0wMS0yMlQwOToxOToxNiswMTowMCIgeG1wOk1vZGlmeURhdGU9IjIwMjYtMDEtMTRUMTU6MzE6MzQrMDE6MDAiIHhtcDpNZXRhZGF0YURhdGU9IjIwMjYtMDEtMTRUMTU6MzE6MzQrMDE6MDAiIGRjOmZvcm1hdD0iaW1hZ2UvcG5nIiBwaG90b3Nob3A6Q29sb3JNb2RlPSIzIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOjU1NWE0NmU0LTFiNDItOTc0Ni1hYjZiLWE3NmJiZjhkNDIwYSIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDo2NzUzMWFiNy04YjE4LWMwNDQtYWIwZS05NTBiZTAzMDkzOWQiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDo2NzUzMWFiNy04YjE4LWMwNDQtYWIwZS05NTBiZTAzMDkzOWQiPiA8eG1wTU06SGlzdG9yeT4gPHJkZjpTZXE+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJjcmVhdGVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOjY3NTMxYWI3LThiMTgtYzA0NC1hYjBlLTk1MGJlMDMwOTM5ZCIgc3RFdnQ6d2hlbj0iMjAyNS0wMS0yMlQwOToxOToxNiswMTowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDI2LjkgKFdpbmRvd3MpIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJzYXZlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDpkYTIzNDM4MS05ZDliLWFjNDUtODg3Yy04YmI5MWNlNGFhYjYiIHN0RXZ0OndoZW49IjIwMjUtMDgtMjFUMTg6MTI6MDkrMDI6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyNi45IChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0ic2F2ZWQiIHN0RXZ0Omluc3RhbmNlSUQ9InhtcC5paWQ6NTU1YTQ2ZTQtMWI0Mi05NzQ2LWFiNmItYTc2YmJmOGQ0MjBhIiBzdEV2dDp3aGVuPSIyMDI2LTAxLTE0VDE1OjMxOjM0KzAxOjAwIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgMjYuMTEgKFdpbmRvd3MpIiBzdEV2dDpjaGFuZ2VkPSIvIi8+IDwvcmRmOlNlcT4gPC94bXBNTTpIaXN0b3J5PiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/Pgazrm0AAAeiSURBVHja7Z1piJZVFMffcUZLwb2x0FInrUgZHZc2CdNoJElLC00oMkmiBReSMsPlVSezrCzatMRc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" alt="" draggable="false">
       </button>
-      <button class="icon-button" id="info-button" type="button" aria-label="Info" title="Info" aria-expanded="false" aria-controls="info-panel">
+      <button class="icon-button" id="info-button" type="button" aria-label="Info" title="Info (I)" aria-expanded="false" aria-controls="info-panel" aria-keyshortcuts="I">
         <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFvmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgOS4xLWMwMDMgNzkuOTY5MGE4NywgMjAyNS8wMy8wNi0xOToxMjowMyAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iIHhtbG5zOnN0RXZ0PSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VFdmVudCMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIDI2LjExIChXaW5kb3dzKSIgeG1wOkNyZWF0ZURhdGU9IjIwMjYtMDEtMTRUMTU6MzU6NTgrMDE6MDAiIHhtcDpNb2RpZnlEYXRlPSIyMDI2LTAxLTE0VDE2OjE5OjE4KzAxOjAwIiB4bXA6TWV0YWRhdGFEYXRlPSIyMDI2LTAxLTE0VDE2OjE5OjE4KzAxOjAwIiBkYzpmb3JtYXQ9ImltYWdlL3BuZyIgcGhvdG9zaG9wOkNvbG9yTW9kZT0iMyIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDplYjA1NGMwZS1kMTdhLTRiNDMtYjYyZS0yYTczYTBlMzUwOWUiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6YmJkZDNhNzItYzQxYy0wNzQwLTgzYjMtYzE0OTRjMzZjMGNlIiB4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ9InhtcC5kaWQ6YmJkZDNhNzItYzQxYy0wNzQwLTgzYjMtYzE0OTRjMzZjMGNlIj4gPHhtcE1NOkhpc3Rvcnk+IDxyZGY6U2VxPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY3JlYXRlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDpiYmRkM2E3Mi1jNDFjLTA3NDAtODNiMy1jMTQ5NGMzNmMwY2UiIHN0RXZ0OndoZW49IjIwMjYtMDEtMTRUMTU6MzU6NTgrMDE6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyNi4xMSAoV2luZG93cykiLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmViMDU0YzBlLWQxN2EtNGI0My1iNjJlLTJhNzNhMGUzNTA5ZSIgc3RFdnQ6d2hlbj0iMjAyNi0wMS0xNFQxNjoxOToxOCswMTowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDI2LjExIChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8L3JkZjpTZXE+IDwveG1wTU06SGlzdG9yeT4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz4hlSrkAAACW0lEQVR42u3cPUoDQRiA4YWAVqIXsBIiip7A3CCmywUsvIelba6geAQLUfEEdoKFCHZaeQCjjFtESOlP3J2d71l4G7ud79lNiDtbpZSqgK3Wnda9zjqZ/S3cWkQ62c30/aMPQDndp98fDwB0u0UdAAQeftEIDD84AsMPjqC04fcaANADIO7VX9xdAAAAijmZhwYB3AMQ9+ov6i4AAABFnMhOCwC2AMinYQsAhgDk01oLAFYA8B0AAAAAyKWbBod/DYBfAgHIsPcGhv8OgH8HA5Bxh/84/AMA4n4UfHgiqFsdLXD4E88EdrPzBQz/0lPBcb8Y2hgSFIKtYQEa1B3P2ou6DpEBCABZBAAsAgACQAAIAAEgAASAABAAAkAAlNq47mzWGIDyu/3BAyF3AJTT5A+PhJ0AYJNIAsAOoQSA7WEJgG40/UcAUwBsDgUg8PC9HwAAAHLtrUEAUwDiXv3JS6IAACCz+i0A2AAgn/aTV8WGBjBqAcAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCANhtAcA2AHnV9FEBAAAAGfXU4PAfAYh9F6gAAACADFtuYPhLAMS+C1QAxEVQARAXQQVAXAQVAN3t5Q+Dfy59fSIA+Grwg8EPoqxLJADzbdZdzQ38om494lp8AgdSaoxd9XEgAAAAAElFTkSuQmCC" alt="" draggable="false">
       </button>
     </div>
@@ -361,31 +277,36 @@ SOFTWARE.
     <section class="drawer" id="info-panel" role="dialog" aria-modal="false" aria-labelledby="info-title" tabindex="-1" hidden>
       <header class="drawer-header">
         <h1 id="info-title">Hertzsprung–Russell</h1>
-        <button class="close-button" type="button" data-close-panel aria-label="Close info" title="Close">×</button>
+        <div class="drawer-actions">
+          <button class="details-button" id="info-expand" type="button" aria-controls="info-details" aria-expanded="false" aria-label="Show app details" title="Show app details"></button>
+          <button class="close-button" type="button" data-close-panel aria-label="Close info" title="Close">×</button>
+        </div>
       </header>
       <p class="sample" id="sample">24,000 stars + Sun</p>
-      <p class="info-links">
-        <a id="source-credit" href="https://www.cosmos.esa.int/web/gaia/dr3" target="_blank" rel="noopener noreferrer">Gaia DR3</a>
-        <a href="https://github.com/BetaNumeric/hrd" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </p>
-      <details class="panel-section">
-        <summary>About the data</summary>
-        <div class="section-body">
-          <p class="info-copy" id="axis-note" hidden>Color index is Gaia BP − RP. Absolute brightness is G magnitude at 10 parsecs. Smaller values are brighter.</p>
-          <p class="info-copy" id="data-note"></p>
-          <p class="source" id="distance-credit" hidden><a href="https://doi.org/10.3847/1538-3881/abd806" target="_blank" rel="noopener noreferrer">Bailer-Jones distances</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
-          <p class="source"><a href="https://www.stsci.edu/hst/instrumentation/acs/data-analysis/psf" target="_blank" rel="noopener noreferrer">Hubble ACS star profiles</a></p>
-        </div>
-      </details>
-      <details class="panel-section">
-        <summary>Controls</summary>
-        <div class="section-body view-help" id="camera-help">
-          <p class="mouse-help">Drag to orbit · Shift-drag to pan · Scroll to zoom</p>
-          <p class="mouse-help">Double left-click to cycle side views · Double right-click for Top</p>
-          <p class="mouse-help">Enter to sort · 1–6 to change view</p>
-          <p class="touch-help">Drag to orbit · Pinch to zoom or pan · Double-tap for Front</p>
-        </div>
-      </details>
+      <div id="info-details">
+        <p class="info-links">
+          <a id="source-credit" href="https://www.cosmos.esa.int/web/gaia/dr3" target="_blank" rel="noopener noreferrer">Gaia DR3</a>
+          <a href="https://github.com/BetaNumeric/hrd" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </p>
+        <details class="panel-section">
+          <summary>About the data</summary>
+          <div class="section-body">
+            <p class="info-copy" id="axis-note" hidden>Color index is Gaia BP − RP. Absolute brightness is G magnitude at 10 parsecs. Smaller values are brighter.</p>
+            <p class="info-copy" id="data-note"></p>
+            <p class="source" id="distance-credit" hidden><a href="https://doi.org/10.3847/1538-3881/abd806" target="_blank" rel="noopener noreferrer">Bailer-Jones distances</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+            <p class="source"><a href="https://www.stsci.edu/hst/instrumentation/acs/data-analysis/psf" target="_blank" rel="noopener noreferrer">Hubble ACS star profiles</a></p>
+          </div>
+        </details>
+        <details class="panel-section">
+          <summary>Controls</summary>
+          <div class="section-body view-help" id="camera-help">
+            <p class="mouse-help">Drag to orbit · Shift-drag to pan · Scroll to zoom</p>
+            <p class="mouse-help">Double left-click to cycle side views · Double right-click for Top</p>
+            <p class="mouse-help">Enter to sort · 1–6 to change view · S for Settings · I for Info</p>
+            <p class="touch-help">Drag to orbit · Pinch to zoom or pan · Double-tap for Front</p>
+          </div>
+        </details>
+      </div>
       <div class="star-section">
         <div id="star-empty"><button class="small-button" id="pick-star" type="button">Pick a star</button></div>
         <section id="star-details" aria-labelledby="star-title" aria-live="polite" hidden>
@@ -421,7 +342,20 @@ SOFTWARE.
     const hyadesCatalog = JSON.parse(byId("hyades-catalog").textContent);
     const empiricalPSF = JSON.parse(byId("empirical-psf").textContent);
     const panelButtons = [...document.querySelectorAll(".toolbar [aria-controls]")];
+    const settingsButton = byId("settings-button");
+    const infoButton = byId("info-button");
+    const infoPanel = byId("info-panel");
+    const infoExpand = byId("info-expand");
+    const touchFirst = matchMedia("(hover: none) and (pointer: coarse)");
     let openPanelButton = null;
+
+    function setInfoExpanded(expanded) {
+      infoPanel.classList.toggle("details-expanded", expanded);
+      infoExpand.setAttribute("aria-expanded", String(expanded));
+      const label = expanded ? "Hide app details" : "Show app details";
+      infoExpand.setAttribute("aria-label", label);
+      infoExpand.title = label;
+    }
 
     function closePanel(restoreFocus = true) {
       if (!openPanelButton) return;
@@ -432,30 +366,54 @@ SOFTWARE.
       if (restoreFocus) button.focus({ preventScroll: true });
     }
 
-    function openPanel(button) {
+    function openPanel(button, moveFocus = false) {
       if (openPanelButton === button) return;
       closePanel(false);
       openPanelButton = button;
       const panel = byId(button.getAttribute("aria-controls"));
       panel.hidden = false;
+      if (panel === infoPanel) {
+        setInfoExpanded(false);
+        panel.scrollTop = 0;
+      }
       button.setAttribute("aria-expanded", "true");
-      panel.querySelector("[data-close-panel]").focus({ preventScroll: true });
+      if (moveFocus) panel.querySelector("[data-close-panel]").focus({ preventScroll: true });
+    }
+
+    function togglePanel(button, moveFocus) {
+      if (openPanelButton === button) closePanel();
+      else openPanel(button, moveFocus);
+    }
+
+    function dismissTouchSettings() {
+      if (touchFirst.matches && openPanelButton === settingsButton) closePanel(false);
     }
 
     panelButtons.forEach((button) => button.addEventListener("click", () => {
-      if (openPanelButton === button) closePanel();
-      else openPanel(button);
+      togglePanel(button, button.matches(":focus-visible"));
     }));
+    infoExpand.addEventListener("click", () => setInfoExpanded(infoExpand.getAttribute("aria-expanded") !== "true"));
     document.querySelectorAll("[data-close-panel]").forEach((button) => button.addEventListener("click", () => closePanel()));
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && openPanelButton) {
         event.preventDefault();
         event.stopPropagation();
         closePanel();
+        return;
       }
+      if (event.repeat || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing
+          || event.target.closest?.("input, select, textarea, [contenteditable]:not([contenteditable='false'])")) return;
+      const key = event.key.toLowerCase();
+      const button = key === "s" ? settingsButton : key === "i" ? infoButton : null;
+      if (!button) return;
+      event.preventDefault();
+      togglePanel(button, true);
     }, true);
     document.addEventListener("pointerdown", (event) => {
-      if (openPanelButton && !event.target.closest(".drawer, .toolbar")) closePanel(false);
+      if (openPanelButton === infoButton && !event.target.closest(".drawer, .toolbar")) closePanel(false);
+    });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".drawer, #settings-button")) dismissTouchSettings();
     });
 
     const canvas = byId("sky");
@@ -1216,7 +1174,7 @@ SOFTWARE.
             if (star.photometric) byId("star-luminosity").title = "Distance-corrected Gaia G-band magnitude; no extinction correction.";
           } else byId("star-luminosity").removeAttribute("title");
         }
-        if (star) openPanel(byId("info-button"));
+        if (star) openPanel(infoButton);
         requestRender();
       }
 
@@ -1821,6 +1779,8 @@ SOFTWARE.
       });
 
       canvas.addEventListener("pointerdown", (event) => {
+        // Clicking an already keyboard-focused canvas may keep :focus-visible.
+        canvas.setAttribute("data-pointer-focus", "");
         if (event.button === 2) {
           cancelPendingTap();
           rightPress = { ...pointerPosition(event), time: performance.now(), id: event.pointerId };
@@ -1831,7 +1791,6 @@ SOFTWARE.
         if (pointers.size >= 2) return;
         const point = pointerPosition(event);
         if (!pointers.size) stopCamera();
-        canvas.focus({ preventScroll: true });
         canvas.setPointerCapture(event.pointerId);
         pointers.set(event.pointerId, point);
         if (pointers.size === 1) {
@@ -1886,6 +1845,8 @@ SOFTWARE.
           const now = performance.now();
           if (event.pointerType === "touch") {
             const shortTap = now - gesture.started < 300 && Math.hypot(point.x - gesture.start.x, point.y - gesture.start.y) < 12;
+            // Canvas taps use pointer events because native touch actions are disabled there.
+            if (shortTap) dismissTouchSettings();
             if (shortTap && gesture.followsTap) {
               lastTouchDoubleTap = now;
               setCameraView("front");
@@ -1943,6 +1904,8 @@ SOFTWARE.
         }
         event.preventDefault();
       });
+      canvas.addEventListener("blur", () => canvas.removeAttribute("data-pointer-focus"));
+      document.addEventListener("keydown", () => canvas.removeAttribute("data-pointer-focus"), true);
 
       toggleLayoutButton.addEventListener("click", () => setSorted(!sorted));
       document.addEventListener("keydown", (event) => {
@@ -1991,9 +1954,9 @@ SOFTWARE.
     }
   </script>
   <script>
-    if ("serviceWorker" in navigator && ["http:", "https:"].includes(location.protocol)) {
+    if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+        navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" }).catch((error) => {
           console.warn("Offline cache unavailable:", error);
         });
       });

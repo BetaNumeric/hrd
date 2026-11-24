@@ -100,6 +100,8 @@ The original 4,200-star illustrative dataset remains only as an internal referen
 
 Open the diagram on its HTTPS site and use your browser’s **Install app** or **Add to Home Screen** option. The app opens in its own window and works offline after the first successful load. The star data, textures, and font are embedded in `index.html`.
 
+On a phone, Info opens with the star readout and a chevron for app details. Tap the diagram to dismiss Settings. On desktop, use **S** for Settings, **I** for Info, and **Esc** to close the open panel.
+
 For a local installation test, serve the project folder with `python -m http.server --bind 127.0.0.1 8000` and open `http://127.0.0.1:8000/`. You can also open `index.html` directly for the portable browser version.
 
 ## Rebuilding
