@@ -84,5 +84,15 @@
     "queryIn": "assets/gaia-bailer-jones-catalog.json",
     "component": "white-dwarfs",
     "sha256": "7956c084c3c687ae0fd56e6433e4ad059e48dcd4a11f1e0d6228851a934c6b8a"
+  },
+  "dr4-GaiaSource.parquet": {
+    "url": "https://cdn.gea.esac.esa.int/Gaia/gdr4/GaiaSource/_thumbnail.parquet",
+    "asset": "assets/gaia-dr4-catalog.json",
+    "sha256": "c9892d30477cb64269dc20c65788170d2026ad0a179be3abd50dd9ccaf8d8511"
+  },
+  "gaia-survey.csv": {
+    "endpoint": "https://dc.g-vo.org/tap/sync",
+    "queryIn": "index.html#survey-catalog",
+    "sha256": "3dfd89426fef144b7d7a2c509d348e6a161c69278236733e5efa6ba16d38928d"
   }
 }

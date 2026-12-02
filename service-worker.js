@@ -1,6 +1,6 @@
 const appRoot = new URL(self.registration.scope);
 const cachePrefix = `hr-diagram:${appRoot.href}:`;
-const cacheName = `${cachePrefix}v2`;
+const cacheName = `${cachePrefix}v3`;
 const appShell = new URL("index.html", appRoot);
 const assets = ["manifest.json", "icons/icon_32.png", "icons/icon_192.png", "icons/icon_512.png"]
   .map((path) => new URL(path, appRoot));
@@ -33,6 +33,20 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== appRoot.origin) return;
+  const relativePath = url.pathname.slice(appRoot.pathname.length);
+  if (url.pathname.startsWith(appRoot.pathname) && /^assets\/gaia-survey\/tile-[0-7]+\.bin$/.test(relativePath)
+      && /^[a-f0-9]{16}$/.test(url.searchParams.get("v") || "")) {
+    // Tiles are versioned by their data. Cache regions as they are visited.
+    event.respondWith((async () => {
+      const cache = await caches.open(cacheName);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone()).catch(() => {});
+      return response;
+    })());
+    return;
+  }
   const key = cacheKeys.get(url.pathname);
   if (!key) return;
 

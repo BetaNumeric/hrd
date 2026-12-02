@@ -2,9 +2,31 @@
 
 The page constructs its spatial and sorted views from individual star sprites. It does not load, reconstruct, fade, or cut up a scene photograph. All datasets use the same rendering path and retain each star's identity and depth while sorting.
 
-## Gaia: nearby and deeper distant samples
+## Gaia DR4: within 15,000 pc
 
-**Settings → Star data** offers three Gaia DR3 datasets. **5,000 pc (Gaia + BJ)** is selected by default; it uses published geometric distance posteriors. The two original inverse-parallax views remain available as more precise local references. The **100–2,000 pc** sample includes the faint main sequence and white-dwarf region as well as giants and very luminous candidates.
+Select **Gaia DR4 · Within 15,000 pc** under **Settings → Dataset** for the widest view. It contains **8,365 stars** plus the solar reference, with **1,635** stars beyond 5,000 pc and **316** beyond 10,000 pc. The app bundles the catalog for offline use. The closer Gaia DR3 samples are available for comparison, with the 5,000 pc view selected at launch.
+
+- **Source.** ESA's [Gaia DR4 all-sky Parquet extract](https://cdn.gea.esac.esa.int/Gaia/gdr4/GaiaSource/_thumbnail.parquet) contains the 20,000 Gaia DR4 main-catalog rows with random indices 0 through 19,999. The build filters blended sources, unreliable G photometry, low G/BP/RP flux signal-to-noise, and points outside the diagram or distance range. The full selection and raw-file checksum are recorded in [the generated asset](assets/gaia-dr4-catalog.json) and [source manifest](assets/source-manifest.json).
+- **Distances.** For **2,460** stars, distance is the inverse of the bias-corrected parallax, with corrected parallax SNR of at least five and additional astrometric quality cuts. For the other **5,905**, the app uses the published GSP-Phot median for sources with the `ap_xp` parameter origin and at least 99% single-star classification probability. GSP-Phot estimates distance by fitting BP/RP spectra, apparent G magnitude, and parallax to stellar models. The star panel names the method and gives the formal error for inverse parallaxes. [Gaia DR4 column definitions](https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html)
+- **Positions and sorting.** Gaia's Galactic longitude and latitude at J2017.5 and the chosen distance give solar-barycentric Galactic XYZ. The sorted view uses observed BP−RP and `M_G = G − 5 log10(distance_pc) + 5`, without an extra dust correction. The choices of stars Gaia can detect and characterize, and the uncertainties of stellar-model distances, shape the wide view. The 5,000 pc teaching sample has better coverage of the white-dwarf region.
+
+Data credit goes to ESA's Gaia mission and the Gaia Data Processing and Analysis Consortium (DPAC), funded by national institutions including those participating in the Gaia Multilateral Agreement. The subset is filtered and transformed as described above. [Gaia DR4 credits](https://www.cosmos.esa.int/web/gaia-users/credits) · [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license)
+
+To rebuild the bundled sample, install PyArrow and run `python scripts/build_gaia_dr4_assets.py --download`.
+
+## Gaia DR3 Galactic survey
+
+Select **Gaia DR3 · Galactic survey** under **Settings → Dataset**. The 3D density map includes **82,745 sources** out to 15,000 pc, with **23,415** beyond 5,000 pc. Zoom in to load more stars from the regions in view. The catalog offers **50,607 individual stars**, including the fixed sample of **32,000 stars** that moves with the Sun into the color–magnitude diagram when you select **Sort stars**.
+
+- **Density.** The field uses an all-sky cohort of Gaia DR3 sources with `random_index < 350000`, RUWE below 1.4, and more than eight visibility periods. Bailer-Jones geometric distance medians set the Galactic coordinates. The median must be between 0.1 and 15,000 pc, and the 16th–84th percentile interval half-width must be below 35% of the median. Each source contributes once to a 3D cell of side 937.5 pc. A soft glow at each cell's mean position shows relative counts on a logarithmic display scale. Dust, detection limits, and distance errors affect the density shown. [GAVO Gaia DR3 and Bailer-Jones table](https://dc.g-vo.org/tableinfo/gedr3dist.litewithdist)
+- **Individual stars.** The sortable sample and detail tiles also require a distance interval half-width of at most 30%, G flux SNR above 50, BP/RP flux SNR above 10, and corrected photometric excess within 3σ. The diagram uses observed BP−RP and G corrected for distance, without a dust correction. The sortable sample gives extra weight to sparse diagram regions. Star details use the published distance percentiles. [Bailer-Jones et al. (2021)](https://doi.org/10.3847/1538-3881/abd806) · [Riello et al. (2021)](https://doi.org/10.1051/0004-6361/202039587)
+- **Loading.** The HTML contains the density and sortable sample for offline use. The web app requests only the nearby screen regions when zoomed in and caches visited tiles for offline reuse. When opening the HTML directly as a file, the embedded density and sortable sample are available.
+
+The survey uses ESA/Gaia/DPAC data under [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license) and Bailer-Jones et al. distances under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [survey builder](scripts/build_gaia_survey_assets.py) records the query and source checksum and constructs the density grid, sortable sample, and detail files. With Astropy installed, run `python scripts/build_gaia_survey_assets.py --download` to rebuild from the public archive.
+
+## Gaia DR3: nearby and deeper distant samples
+
+**Settings → Dataset** offers three Gaia DR3 datasets. **Gaia DR3 · Within 5,000 pc** uses published geometric distance posteriors. The two original inverse-parallax views remain available as more precise local references. The **100–2,000 pc** sample includes the faint main sequence and white-dwarf region as well as giants and very luminous candidates.
 
 | Menu option | Asset | Displayed stars | Distance selection | Extra apparent-magnitude cutoff |
 | --- | --- | ---: | --- | --- |
@@ -69,7 +91,7 @@ Membership-table credit: Gaia Collaboration / GCNS, Richard Smart (2023), licens
 
 ## Legacy reference data (not in the dataset menu)
 
-The visible selector contains the three Gaia distance samples and the Hyades. The earlier illustrative and Omega Centauri models remain in the source as internal references.
+The visible selector contains the Gaia distance samples, the Galactic survey, and the Hyades. The earlier illustrative and Omega Centauri models remain in the source as internal references.
 
 ### Omega Centauri: observed photometry, simulated positions
 
